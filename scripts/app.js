@@ -1,43 +1,58 @@
-"use strict";
-// ПЗ 29, 90 минут. Подготовка и обработчик уже есть.
-// Ваша задача — дописать 4 небольших участка с пометкой TODO.
-// Сначала создайте форму в index.html, иначе form пока равен null.
+const loginForm = document.getElementById('login-form');
+const emailInput = document.getElementById('email');
+const passwordInput = document.getElementById('password');
 
-const form = document.querySelector("#login-form");
+const emailError = document.getElementById('email-error');
+const passwordError = document.getElementById('password-error');
+const formStatus = document.getElementById('form-status');
 
-if (form) {
-  const emailInput = document.querySelector("#email");
-  const passwordInput = document.querySelector("#password");
-  const emailError = document.querySelector("#email-error");
-  const passwordError = document.querySelector("#password-error");
-  const formStatus = document.querySelector("#form-status");
+loginForm.addEventListener('submit', function (event) {
+  event.preventDefault();
 
-  form.addEventListener("submit", function (event) {
-    event.preventDefault(); // Не перезагружаем страницу.
 
-    // Перед каждой проверкой очищаем старые сообщения.
-    emailError.textContent = "";
-    passwordError.textContent = "";
-    formStatus.textContent = "";
-    formStatus.classList.remove("form-status--success");
-    emailInput.setAttribute("aria-invalid", "false");
-    passwordInput.setAttribute("aria-invalid", "false");
+  emailError.textContent = '';
+  passwordError.textContent = '';
+  formStatus.textContent = '';
+  emailInput.classList.remove('error');
+  passwordInput.classList.remove('error');
 
-    // TODO 1. Получите значения полей:
-    // const email = emailInput.value.trim();
-    // const password = passwordInput.value;
+  let isFormValid = true;
 
-    // TODO 2. Проверьте email:
-    // если email пустой — сообщение "Введите электронную почту.";
-    // иначе, если !emailInput.checkValidity() — "Неверный формат email.".
-    // При ошибке: emailInput.setAttribute("aria-invalid", "true");
+  const emailValue = emailInput.value.trim();
+  const passwordValue = passwordInput.value.trim();
 
-    // TODO 3. Проверьте пароль:
-    // если password.length < 8 — сообщение "Пароль: минимум 8 символов.".
-    // При ошибке: passwordInput.setAttribute("aria-invalid", "true");
 
-    // TODO 4. Если оба сообщения об ошибках пустые, покажите успех:
-    // formStatus.textContent = "Данные корректны. Учебная проверка пройдена.";
-    // formStatus.classList.add("form-status--success");
-  });
+  if (!emailValue) {
+    emailError.textContent = 'Поле Электронная почта обязательно';
+    emailInput.classList.add('error'); 
+    isFormValid = false;
+  } else if (!validateEmail(emailValue)) {
+    emailError.textContent = 'Введите корректный адрес почты.';
+    emailInput.classList.add('error'); 
+    isFormValid = false;
+  }
+
+  if (!passwordValue) {
+    passwordError.textContent = 'Поле Пароль обязательно для заполнения';
+    passwordInput.classList.add('error'); 
+    isFormValid = false;
+  } else if (passwordValue.length < 8) {
+    passwordError.textContent = 'Пароль:минимум 8 символов, буква и цифра.';
+    passwordInput.classList.add('error');
+    isFormValid = false;
+  }
+
+  if (isFormValid) {
+    formStatus.textContent = 'Авторизация прошла успешно!';
+    formStatus.style.color = '#28a745';
+    console.log('Данные отправлены:', { email: emailValue, password: passwordValue });
+  } else {
+    formStatus.textContent = 'Форма не отправлена, исправьте выделенные поля.';
+    formStatus.style.color = '#dc3545';
+  }
+});
+
+function validateEmail(email) {
+  const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return regex.test(email);
 }
