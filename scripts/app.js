@@ -11,6 +11,16 @@ if (form) {
   const emailError = document.querySelector("#email-error");
   const passwordError = document.querySelector("#password-error");
   const formStatus = document.querySelector("#form-status");
+  const togglePasswordBtn = document.querySelector("#toggle-password");
+
+  // Необязательно, но удобно: кнопка «Показать / Скрыть» пароль
+  if (togglePasswordBtn) {
+    togglePasswordBtn.addEventListener("click", function () {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePasswordBtn.textContent = isHidden ? "Скрыть" : "Показать";
+    });
+  }
 
   form.addEventListener("submit", function (event) {
     event.preventDefault(); // Не перезагружаем страницу.
@@ -24,20 +34,28 @@ if (form) {
     passwordInput.setAttribute("aria-invalid", "false");
 
     // TODO 1. Получите значения полей:
-    // const email = emailInput.value.trim();
-    // const password = passwordInput.value;
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
 
     // TODO 2. Проверьте email:
-    // если email пустой — сообщение "Введите электронную почту.";
-    // иначе, если !emailInput.checkValidity() — "Неверный формат email.".
-    // При ошибке: emailInput.setAttribute("aria-invalid", "true");
+    if (email === "") {
+      emailError.textContent = "Введите электронную почту.";
+      emailInput.setAttribute("aria-invalid", "true");
+    } else if (!emailInput.checkValidity()) {
+      emailError.textContent = "Неверный формат email.";
+      emailInput.setAttribute("aria-invalid", "true");
+    }
 
     // TODO 3. Проверьте пароль:
-    // если password.length < 8 — сообщение "Пароль: минимум 8 символов.".
-    // При ошибке: passwordInput.setAttribute("aria-invalid", "true");
+    if (password.length < 8) {
+      passwordError.textContent = "Пароль: минимум 8 символов.";
+      passwordInput.setAttribute("aria-invalid", "true");
+    }
 
     // TODO 4. Если оба сообщения об ошибках пустые, покажите успех:
-    // formStatus.textContent = "Данные корректны. Учебная проверка пройдена.";
-    // formStatus.classList.add("form-status--success");
+    if (emailError.textContent === "" && passwordError.textContent === "") {
+      formStatus.textContent = "Данные корректны. Учебная проверка пройдена.";
+      formStatus.classList.add("form-status--success");
+    }
   });
 }
